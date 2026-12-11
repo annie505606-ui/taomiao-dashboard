@@ -4,7 +4,7 @@
 
 # 桃苗零件實績儀表板
 
-👉 **看儀表板：** https://annie505606-ui.github.io/taomiao-dashboard/
+👉 **看儀表板：** https://toyota-taomiao-parts.github.io/taomiao-dashboard/
 
 ## 每天更新（只要一步）
 
@@ -19,4 +19,4 @@
 
 ## 新增代理人
 
-[設定 → Collaborators](https://github.com/annie505606-ui/taomiao-dashboard/settings/access) → Add people → 輸入對方的 GitHub 帳號。
+[設定 → Collaborators](https://github.com/toyota-taomiao-parts/taomiao-dashboard/settings/access) → Add people → 輸入對方的 GitHub 帳號。

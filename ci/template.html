@@ -714,7 +714,7 @@ async function onFiles(list){const all=[...list];const htmls=all.filter(f=>/\.ht
 function buildHTML(tm){const j=JSON.stringify(tm).replace(/</g,'\\u003c');return window.__TPL.replace(/(<script id="tmdata" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+j+b)}
 function download(html,name){const b=new Blob([html],{type:'text/html'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 
-const GH_DEF='annie505606-ui/taomiao-dashboard';
+const GH_DEF='toyota-taomiao-parts/taomiao-dashboard';
 const onWeb=/github\.io$/i.test(location.hostname);
 function ghCfg(){try{const c=JSON.parse(localStorage.getItem('tmGh')||'null');return c&&c.tok&&c.repo?c:null}catch(e){return null}}
 function ghH(c){return{Authorization:'Bearer '+c.tok,Accept:'application/vnd.github+json'}}
@@ -759,7 +759,7 @@ window.addEventListener('load',()=>{
 <script>
 window.__TPL='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const TM=(()=>{try{const p=sessionStorage.getItem('tmPending');if(p){sessionStorage.removeItem('tmPending');return JSON.parse(p)}}catch(e){}return JSON.parse(document.getElementById('tmdata').textContent)})();const {D,X,SIX,NM,MOMS,STREG,PER}=TM;const EXP=TM.EXP;const BQ=TM.BQ||'10–12 月';
-(function(){const B='https://annie505606-ui.github.io/taomiao-dashboard/';if(!/^(https?|file):$/.test(location.protocol))return;const q='?t='+Date.now();fetch(B+'data.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.D||!j.meta)return;const cu=TM.meta&&TM.meta.updated||'';if(j.meta.updated===cu||j.D.date<TM.D.date)return;try{if(sessionStorage.getItem('tmAutoTried')===j.meta.updated)return;sessionStorage.setItem('tmAutoTried',j.meta.updated);sessionStorage.setItem('tmPending',JSON.stringify(j))}catch(e){return}location.reload()}).catch(()=>{});fetch(B+'status.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(s=>{if(!s||s.ok)return;const d=document.createElement('div');d.className='autobad';d.innerHTML='⚠ '+s.time+' 上傳的報表核對沒過，網址仍是上一次的資料。<a href="https://github.com/annie505606-ui/taomiao-dashboard/blob/main/更新結果.md" target="_blank" rel="noopener">看原因</a><button onclick="this.parentNode.remove()">✕</button>';document.body.appendChild(d)}).catch(()=>{})})();
+(function(){const B='https://toyota-taomiao-parts.github.io/taomiao-dashboard/';if(!/^(https?|file):$/.test(location.protocol))return;const q='?t='+Date.now();fetch(B+'data.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.D||!j.meta)return;const cu=TM.meta&&TM.meta.updated||'';if(j.meta.updated===cu||j.D.date<TM.D.date)return;try{if(sessionStorage.getItem('tmAutoTried')===j.meta.updated)return;sessionStorage.setItem('tmAutoTried',j.meta.updated);sessionStorage.setItem('tmPending',JSON.stringify(j))}catch(e){return}location.reload()}).catch(()=>{});fetch(B+'status.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(s=>{if(!s||s.ok)return;const d=document.createElement('div');d.className='autobad';d.innerHTML='⚠ '+s.time+' 上傳的報表核對沒過，網址仍是上一次的資料。<a href="https://github.com/toyota-taomiao-parts/taomiao-dashboard/blob/main/更新結果.md" target="_blank" rel="noopener">看原因</a><button onclick="this.parentNode.remove()">✕</button>';document.body.appendChild(d)}).catch(()=>{})})();
 
 
 
