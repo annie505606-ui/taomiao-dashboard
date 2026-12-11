@@ -26,13 +26,20 @@ jobs:
           node-version: 20
       - name: 安裝讀 Excel 的工具
         run: npm install --no-audit --no-fund
+      - name: 標示更新中
+        run: |
+          git config user.name "taomiao-bot"
+          git config user.email "taomiao-bot@users.noreply.github.com"
+          node ci/run.js --busy
+          git add README.md
+          git diff --cached --quiet || (git commit -m "更新中" && git push origin HEAD:main) || true
       - name: 計算＋核對
         run: node ci/run.js
       - name: 存回結果
         run: |
           git config user.name "taomiao-bot"
           git config user.email "taomiao-bot@users.noreply.github.com"
-          git add docs ci/state.json 更新結果.md
+          git add docs ci/state.json 更新結果.md README.md
           git diff --cached --quiet || git commit -m "自動更新 $(date -u +%F)"
           git pull --rebase -X theirs origin main
           git push origin HEAD:main

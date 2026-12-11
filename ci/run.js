@@ -25,6 +25,8 @@ function walk(d){let o=[];if(!fs.existsSync(d))return o;for(const n of fs.readdi
 function gitTime(p){try{return +cp.execFileSync('git',['log','-1','--format=%ct','--',p],{cwd:ROOT,stdio:['ignore','pipe','ignore']}).toString().trim()||0}catch(e){return 0}}
 const pad=x=>x.trim().split('/').map((v,i)=>i?v.padStart(2,'0'):v).join('/');
 function p7range(data){for(const sh of data){for(const row of sh.slice(0,12)){for(const c of row||[]){const m=String(c||'').match(/日結日期[：:]\s*(\d{4}\/\d{1,2}\/\d{1,2})\s*~\s*(\d{4}\/\d{1,2}\/\d{1,2})/);if(m)return [pad(m[1]),pad(m[2])]}}}return null}
+function setStatus(line){const rp=path.join(ROOT,'README.md');let r=fs.readFileSync(rp,'utf8');const blk='<!--STATUS-->\n'+line+'\n<!--/STATUS-->';if(/<!--STATUS-->[\s\S]*?<!--\/STATUS-->/.test(r))r=r.replace(/<!--STATUS-->[\s\S]*?<!--\/STATUS-->/,blk);else r=blk+'\n\n'+r;fs.writeFileSync(rp,r)}
+if(process.argv[2]==='--busy'){setStatus('# ⏳ 更新中…請 3 分鐘後重新整理這一頁');process.exit(0)}
 function nowTW(){const t=new Date(Date.now()+8*3600e3);return `${t.getUTCFullYear()}/${t.getUTCMonth()+1}/${t.getUTCDate()} ${String(t.getUTCHours()).padStart(2,'0')}:${String(t.getUTCMinutes()).padStart(2,'0')}`}
 function main(){
  const state=JSON.parse(fs.readFileSync(STATE,'utf8'));const F=state.FIX;
@@ -71,6 +73,10 @@ if(status.chk.length)md+='## 核對沒過\n'+status.chk.map(e=>'- '+e).join('\n'
 if(status.warn.length)md+='## 提醒\n'+status.warn.map(e=>'- '+e).join('\n')+'\n\n';
 md+='## 讀到的檔案\n'+status.log.map(e=>'- '+e).join('\n')+'\n';
 fs.writeFileSync(path.join(ROOT,'更新結果.md'),md);
+{const mmdd=t=>{const m=String(t||'').match(/^\d{4}\/(\d{1,2})\/(\d{1,2})(.*)$/);return m?`${m[1]}/${m[2]}${m[3]}`:t};
+ const why=(status.err[0]||(status.chk.length?'數字核對沒過：'+status.chk[0]:'')||'').replace(/\|/g,'／');
+ const line=res.ok?`# ✅ 更新成功　${mmdd(res.time)}　｜　資料日 ${mmdd(res.date)}`:`# ❌ 更新失敗（${mmdd(res.time)}）\n**原因：${why}**　網址仍是上一次的資料。[看詳細](更新結果.md)`;
+ setStatus(line)}
 if(res.ok){
  const tm=res.tm;const j=JSON.stringify(tm);
  fs.writeFileSync(path.join(OUT,'data.json'),j);
