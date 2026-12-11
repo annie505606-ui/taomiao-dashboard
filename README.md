@@ -1,3 +1,7 @@
+<!--STATUS-->
+# ⏳ 更新中…請 3 分鐘後重新整理這一頁
+<!--/STATUS-->
+
 # 桃苗零件實績儀表板
 
 👉 **看儀表板：** https://annie505606-ui.github.io/taomiao-dashboard/
