@@ -34,7 +34,7 @@ jobs:
           git config user.email "taomiao-bot@users.noreply.github.com"
           git add docs ci/state.json 更新結果.md
           git diff --cached --quiet || git commit -m "自動更新 $(date -u +%F)"
-          git pull --rebase origin main
+          git pull --rebase -X theirs origin main
           git push origin HEAD:main
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
