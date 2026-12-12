@@ -100,7 +100,7 @@ function compute(inp){
  // 工作日
  let wdE=null,wdT=null;const CAL=inp.tgt[CFG.calSheet];
  if(CAL){const ym=last.slice(0,7);for(const r of CAL){if(!r||typeof r[0]!=='number')continue;const dd=serialToYMD(r[0]);if(dd.slice(0,7)!==ym||typeof r[3]!=='number')continue;if(dd<=last)wdE=r[3];wdT=Math.max(wdT||0,r[3])}}
- const WD=inp.wd;if(WD&&WD.t>0){const wdd=String(WD.date||'').replace(/-/g,'/');const ld=last.replace(/-/g,'/');const norm=x=>x.split('/').map((v,i)=>i?v.padStart(2,'0'):v).join('/');if(!wdd||norm(wdd)===norm(ld)){wdE=WD.e;wdT=WD.t}else warn.push('TOYOTA服務營業統計表日期 '+wdd+' 和資料日 '+ld+' 不同，工作天改用日曆')}
+ const WD=inp.wd;if(WD&&WD.t>0){const wdd=String(WD.date||'').replace(/-/g,'/');const ld=last.replace(/-/g,'/');const norm=x=>x.split('/').map((v,i)=>i?v.padStart(2,'0'):v).join('/');if(!wdd||norm(wdd)===norm(ld)){wdE=WD.e;wdT=WD.t}else if(norm(wdd)>norm(ld))err.push('PTR007 只到 '+ld+'，但 TOYOTA服務營業統計表已經是 '+wdd+'：PTR007 可能沒上傳到，或下載成「統計表」，請上傳 PTR007P1 明細');else warn.push('TOYOTA服務營業統計表日期 '+wdd+' 和資料日 '+ld+' 不同，工作天改用日曆')}
  if(wdE==null){warn.push('沒有本月工作天（TOYOTA服務營業統計表或工作日曆），應有進度以 100% 計');wdE=1;wdT=1}
  // ---- SRP801 ＋ 轉送
  const SR=inp.srp801;const sh=hdrIdx(SR,r=>r.some(c=>S(c)==='SUMAMT'));if(sh<0)throw new Error('SRP801 找不到 SUMAMT 欄');const sc=cols(SR[sh]);
@@ -214,7 +214,7 @@ function compute(inp){
  const chk=[];const close=(a,b,t)=>Math.abs(a-b)<=(t||0.5);
  for(const key in X)X[key].forEach((it,i)=>{if(key==='sales'||key==='six')return;const e=V[key][i];if(!e)return;for(const role of ['ps','pt']){for(const u of new Set([...Object.keys(it.a),...Object.keys(e[role])])){const s=(e[role][u]||[]).reduce((s,r)=>s+r[1],0);const want=key==='brake'&&i===1?(X.brake[0].a[u]||0):(it.a[u]||0);if(!close(s,want))chk.push(`${it.name} ${u} ${role==='ps'?'專員':'技師'}加總 ${s} ≠ 實績 ${want}`)}}});
  for(const c of cards){if(c.key==='tpms'||c.key==='brake')continue;const it=c.items[0];const sp=c.sites.reduce((s,r)=>s+(r[3]||0)+(r[4]||0),0);if(!close(sp,it.p+it.s,1))chk.push(`${c.title} 各廠加總 ${sp} ≠ 合計 ${it.p+it.s}`)}
- if(last.slice(0,7)!==plast.slice(0,7))err.push(`PTR007 資料月份（${last}）和 PTR015（${plast}）不同月`);
+ if(plast&&plast>last)err.push(`PTR007 只到 ${last}，但 PTR015 已經到 ${plast}：PTR007 可能沒上傳到，或下載成「統計表」，請上傳 PTR007P1 明細`);else if(last.slice(0,7)!==plast.slice(0,7))err.push(`PTR007 資料月份（${last}）和 PTR015（${plast}）不同月`);
  const ymT=(S(TS[0]&&TS[0][0]).match(/(\d{4})年(\d{1,2})月/)||[]);if(ymT[1]&&(+ymT[2]!==+last.slice(5,7)))err.push(`目標檔是 ${ymT[1]} 年 ${ymT[2]} 月，資料是 ${last.slice(0,7)}`);
  const D={date:last.replace(/-/g,'/'),month:`${last.slice(0,4)} 年 ${+last.slice(5,7)} 月`,workdays:[wdE,wdT],cards};
  const hist2={...hist,[last.slice(0,7)]:site('劃線盤')};

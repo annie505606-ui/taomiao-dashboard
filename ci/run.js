@@ -15,7 +15,7 @@ function classify(buf){const head=XLSX.read(buf,{type:'buffer',sheetRows:30});co
   const d=rows(XLSX.read(buf,{type:'buffer',sheets:['8_ 轉送匯整']}),'8_ 轉送匯整');d.wd=wd;return {kind:'trans',data:d,label:'鈑噴轉送匯整表'+(wd?`（工作天 ${wd.e} / ${wd.t}）`:'')}}
  const a=rows(head,names[0]);const has=k=>a.some(r=>r&&r.some(c=>S(c)===k));
  const full=()=>XLSX.read(buf,{type:'buffer'});
- if(has('發票異動日')&&has('據點')){const wb=full();return {kind:'ptr007',data:wb.SheetNames.map(n=>rows(wb,n)),label:'PTR007 明細表'}}
+ if(!has('發票異動日')&&a.some(r=>r&&r.some(c=>/PTR007/.test(String(c==null?'':c)))))throw new Error('這是 PTR007「統計表」，不是明細；請改下載 PTR007P1 明細');if(has('發票異動日')&&has('據點')){const wb=full();return {kind:'ptr007',data:wb.SheetNames.map(n=>rows(wb,n)),label:'PTR007 明細表'}}
  if(has('SUMAMT'))return {kind:'srp801',data:rows(full(),names[0]),label:'SRP801 零件整備區分報表'};
  if(has('處理日期'))return {kind:'ptr015',data:rows(full(),names[0]),label:'PTR015 明細'};
  if(has('廠別歸屬'))return {kind:'map',data:rows(full(),names[0]),label:'廠別對應表'};
@@ -32,8 +32,8 @@ function main(){
  const state=JSON.parse(fs.readFileSync(STATE,'utf8'));const F=state.FIX;
  const files=walk(IN).filter(p=>/\.xlsx?$/i.test(p)&&!path.basename(p).startsWith('~$'));
  const rel=p=>path.relative(IN,p).split(path.sep).join('/');
- const log=[];const got={ptr007:[]};
- for(const p of files){let c=null;try{c=classify(fs.readFileSync(p))}catch(e){log.push('✗ '+rel(p)+'：讀不到（'+e.message+'）');continue}
+ const log=[];const bad=[];const got={ptr007:[]};
+ for(const p of files){let c=null;try{c=classify(fs.readFileSync(p))}catch(e){log.push('✗ '+rel(p)+'：讀不到（'+e.message+'）');if(/統計表/.test(e.message))bad.push(rel(p)+'：'+e.message);continue}
   if(!c){log.push('－ '+rel(p)+'：不是需要的報表，略過');continue}
   const t=gitTime(p);const ent={p,name:rel(p),c,t};
   if(c.kind==='ptr007'){ent.r=p7range(c.data);got.ptr007.push(ent);continue}
@@ -57,8 +57,8 @@ function main(){
  for(let i=1;i<rng.length;i++){if(rng[i][1]<=rng[i-1][2])o.err.push(`PTR007「${rng[i-1][0]}」和「${rng[i][0]}」日結日期重疊（${rng[i][1]}），會重複計算，請刪掉其中一份`);else if(rng[i][1]!==nx(rng[i-1][2])){const pv=new Date(rng[i][1].replace(/\//g,'-')+'T00:00:00Z');pv.setUTCDate(pv.getUTCDate()-1);o.err.push(`PTR007 缺 ${nx(rng[i-1][2])}～${pv.toISOString().slice(0,10).replace(/-/g,'/')} 的資料，請補上傳`)}}
  const tgtYm=got.tgt?got.tgt.c.ym:F.tgtMonth;
  if(tgtYm&&tgtYm!==ym.replace('/','-'))o.err.push(`每月目標是 ${tgtYm}，資料是 ${ym}：新月份請把當月的目標檔（零件及輪胎銷售目標通報）上傳到 05 資料夾`);
- res.err=o.err;res.chk=o.chk;res.warn=o.uniq;res.date=o.D.date;res.wd=o.D.workdays;
- if(o.err.length||o.chk.length)return res;
+ res.err=bad.concat(o.err);res.chk=o.chk;res.warn=o.uniq;res.date=o.D.date;res.wd=o.D.workdays;
+ if(res.err.length||o.chk.length)return res;
  const fix={map:inp.map,emp:inp.emp,tgt:inp.tgt,six:F.six,hist:o.hist,tgtMonth:tgtYm};
  const files2=[...p7.map(x=>x.name),...['srp801','ptr015','trans','tgt','map','emp'].filter(k=>got[k]).map(k=>got[k].name)];
  const tm={D:o.D,X:o.X,SIX:o.SIX,NM:o.NM,MOMS:o.MOMS,STREG:o.STREG,EXP:o.EXP,PER:o.PER,BQ:o.BQ,FIX:fix,meta:{updated:res.time,files:files2,auto:true}};
